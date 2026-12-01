@@ -11,7 +11,7 @@ export const portfolioType = defineType({
       type: 'string',
       options: {
         list: [
-          { title: 'ARQUITETURA', value: 'ARQUITETURA' },
+          { title: 'CASAMENTO', value: 'CASAMENTO' },
           { title: 'CORPORATIVO', value: 'CORPORATIVO' },
         ],
         layout: 'radio',
