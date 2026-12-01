@@ -20,8 +20,8 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "OAK VIZ | Fotografia Arquitetônica",
-  description: "Capturando a essência da excelência arquitetônica e ambientes corporativos com precisão cinematográfica",
+  title: "OAK VIZ | Fotografia Corporativa e de Casamento",
+  description: "Fotografia e vídeo para marcas, eventos corporativos e casamentos, com sensibilidade e precisão cinematográfica",
   other: {
     "color-scheme": "light only"
   }

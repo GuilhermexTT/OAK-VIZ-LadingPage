@@ -39,7 +39,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   }
 
   const categorySlug = projectData.category;
-  const categoryName = categorySlug === 'arquitetura' ? 'Arquitetura' : categorySlug === 'corporativo' ? 'Corporativo' : categorySlug;
+  const categoryName = categorySlug === 'casamento' ? 'Casamento' : categorySlug === 'corporativo' ? 'Corporativo' : categorySlug;
 
   const project: ProjectDetail = {
     ...projectData,

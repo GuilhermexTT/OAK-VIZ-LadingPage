@@ -40,16 +40,16 @@ export default function AboutSection() {
             
             <div className="space-y-8 text-base md:text-lg text-[#F8F6E5]/80 leading-relaxed font-light text-justify tracking-wide">
               <p>
-                A Oak Viz é uma produtora audiovisual especializada em elevar o posicionamento de marcas, profissionais e projetos arquitetônicos.
+                A Oak Viz é uma produtora audiovisual especializada em elevar o posicionamento de marcas e profissionais e eternizar os momentos mais importantes da vida de cada casal.
               </p>
               <p>
-                Nascemos com o propósito de unir a solidez do mercado corporativo à estética e precisão da arquitetura criando imagens que revelam a essência dos espaços e transmitem autoridade, segurança e valor à primeira vista.
+                Nascemos com o propósito de unir a solidez do mercado corporativo à sensibilidade da fotografia de casamento, criando imagens que transmitem autoridade e valor às marcas e guardam, com delicadeza e verdade, a emoção de cada celebração.
               </p>
               <p>
-                Entregamos soluções visuais completas e estratégicas para o mercado corporativo e de arquitetura.
+                Entregamos soluções visuais completas e estratégicas para o mercado corporativo e para casamentos.
               </p>
               <p>
-                Nosso trabalho abrange desde retratos executivos de alto nível e vídeos institucionais, até a cobertura de eventos empresariais e fotografia que destacam o que há de melhor em seu negócio.
+                Nosso trabalho abrange desde retratos executivos de alto nível e vídeos institucionais até a cobertura de eventos empresariais e a fotografia de casamentos, sempre com olhar atento aos detalhes que tornam cada história única.
               </p>
             </div>
           </motion.div>

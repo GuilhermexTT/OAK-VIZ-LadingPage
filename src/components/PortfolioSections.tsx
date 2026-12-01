@@ -8,9 +8,9 @@ import { getOptimizedCloudinaryUrl } from '@/sanity/lib/image';
 
 const defaultNiches = [
   {
-    category: 'ARQUITETURA',
-    slug: 'arquitetura',
-    imageUrl: '/identidade-visual/Arquitetura.jpg',
+    category: 'CASAMENTO',
+    slug: 'casamento',
+    imageUrl: '/identidade-visual/Casamento.jpg',
     position: 'center',
     scaleClass: 'scale-100 group-hover:scale-105'
   },

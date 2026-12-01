@@ -27,9 +27,9 @@ export default async function PortfolioCategoryPage({ params }: { params: Promis
     }
   `, { slug: decodedSlug });
 
-  const categoryName = slug === 'arquitetura' ? 'Arquitetura' : slug === 'corporativo' ? 'Corporativo' : slug;
+  const categoryName = slug === 'casamento' ? 'Casamento' : slug === 'corporativo' ? 'Corporativo' : slug;
 
-  if (slug !== 'arquitetura' && slug !== 'corporativo') {
+  if (slug !== 'casamento' && slug !== 'corporativo') {
     return (
       <main className="min-h-screen bg-branco-creme-1 text-marrom-escuro-1 flex flex-col items-center justify-center">
         <h1 className="font-serif text-3xl">Categoria não encontrada</h1>
