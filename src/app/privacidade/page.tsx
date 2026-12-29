@@ -41,12 +41,12 @@ export default function Privacidade() {
           <section className="relative pl-6 md:pl-8 border-l-2 border-[#DC9949]/30 hover:border-[#DC9949] transition-colors duration-300">
             <h2 className="font-serif text-2xl md:text-3xl font-semibold mb-4 text-[#412912]">1. Suas Informações</h2>
             <ul className="list-disc pl-5 space-y-3 marker:text-[#DC9949]">
-              <li><strong className="text-[#14250A] font-medium">Não coletamos dados:</strong> Este site não possui cadastro, banco de dados ou sistemas de login.</li>
+              <li><strong className="text-[#14250A] font-medium">Navegação sem coleta:</strong> Este site não possui cadastro, banco de dados ou sistemas de login. Só passamos a ter dados seus quando você entra em contato ou contrata um serviço (veja o item 3).</li>
               <li><strong className="text-[#14250A] font-medium">Contato via WhatsApp:</strong> Ao clicar nos botões de contato, você será redirecionado para o WhatsApp. A partir daí, nossa conversa segue as normas de privacidade do próprio aplicativo. Só teremos acesso às informações que você decidir compartilhar durante a nossa conversa.</li>
             </ul>
           </section>
 
-          <section className="relative pl-6 md:pl-8 border-l-2 border-[#DC9949]/30 hover:border-[#DC9949] transition-colors duration-300">
+          <section className="relative pl-6 md:pl-8 border-l-2 border-[#DC9949]/30 hover:border-[#DC9949] transition-colors duration-300" id="direitos-autorais">
             <h2 className="font-serif text-2xl md:text-3xl font-semibold mb-4 text-[#412912]">2. Direitos Autorais</h2>
             <ul className="list-disc pl-5 space-y-3 marker:text-[#DC9949]">
               <li><strong className="text-[#14250A] font-medium">Respeite a arte:</strong> Todas as fotos deste site são de propriedade da Oak Viz. Elas estão aqui para sua apreciação e como portfólio.</li>
@@ -54,8 +54,31 @@ export default function Privacidade() {
             </ul>
           </section>
 
+          <section className="relative pl-6 md:pl-8 border-l-2 border-[#DC9949]/30 hover:border-[#DC9949] transition-colors duration-300" id="dados-de-clientes">
+            <h2 className="font-serif text-2xl md:text-3xl font-semibold mb-4 text-[#412912]">3. Dados de Clientes</h2>
+            <p className="mb-4">
+              Quando você contrata a Oak Viz, os dados que você nos envia (como nome, contato, informações do evento e, no caso de empresas, dados para faturamento) são usados só para a execução do serviço: orçamento, contrato, agendamento, produção e entrega das imagens.
+            </p>
+            <ul className="list-disc pl-5 space-y-3 marker:text-[#DC9949]">
+              <li><strong className="text-[#14250A] font-medium">Sem compartilhamento:</strong> Não vendemos nem repassamos seus dados a terceiros para fins de marketing.</li>
+              <li><strong className="text-[#14250A] font-medium">Seus direitos:</strong> Você pode pedir a qualquer momento para ver, corrigir ou excluir seus dados, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/18). É só escrever para <a href="mailto:oakvizbr@gmail.com" className="underline decoration-[#DC9949]/50 underline-offset-4 hover:text-[#DC9949]">oakvizbr@gmail.com</a>.</li>
+            </ul>
+          </section>
+
+          <section className="relative pl-6 md:pl-8 border-l-2 border-[#DC9949]/30 hover:border-[#DC9949] transition-colors duration-300" id="direitos-de-uso">
+            <h2 className="font-serif text-2xl md:text-3xl font-semibold mb-4 text-[#412912]">4. Direitos de Uso das Fotos Contratadas</h2>
+            <p className="mb-4">
+              As imagens são protegidas pela Lei de Direitos Autorais (Lei nº 9.610/98). O que cada cliente pode fazer com as fotos depende do tipo de trabalho e fica descrito no orçamento e no contrato. Em resumo:
+            </p>
+            <ul className="list-disc pl-5 space-y-3 marker:text-[#DC9949]">
+              <li><strong className="text-[#14250A] font-medium">Casamentos e eventos pessoais:</strong> As fotos são para uso pessoal do casal, inclusive nas redes sociais, com crédito à @oakviz. A Oak Viz pode usar uma seleção das imagens no portfólio, salvo combinado diferente no contrato.</li>
+              <li><strong className="text-[#14250A] font-medium">Trabalhos corporativos:</strong> A empresa contratante pode usar as imagens em comunicação institucional, redes sociais, imprensa e materiais internos, com crédito à Oak Viz sempre que possível. Uso em mídia paga ou revenda deve ser combinado à parte.</li>
+              <li><strong className="text-[#14250A] font-medium">Em caso de dúvida:</strong> Se o uso que você quer fazer não está aqui, fale com a gente antes. O contrato assinado sempre prevalece sobre este resumo.</li>
+            </ul>
+          </section>
+
           <section className="relative pl-6 md:pl-8 border-l-2 border-[#DC9949]/30 hover:border-[#DC9949] transition-colors duration-300">
-            <h2 className="font-serif text-2xl md:text-3xl font-semibold mb-4 text-[#412912]">3. Cookies</h2>
+            <h2 className="font-serif text-2xl md:text-3xl font-semibold mb-4 text-[#412912]">5. Cookies</h2>
             <p className="mb-4">
               Usamos apenas o básico para o site carregar rápido e funcionar bem no seu celular ou computador. Não rastreamos seus passos para te vender anúncios depois.
             </p>
@@ -63,7 +86,7 @@ export default function Privacidade() {
 
           <div className="pt-10 mt-16 border-t border-[#412912]/10 flex flex-col md:flex-row justify-between items-center text-sm text-[#412912]/60 uppercase tracking-widest">
             <span>© 2026 Oak Viz</span>
-            <span className="mt-4 md:mt-0">Última atualização: 14 de maio de 2026</span>
+            <span className="mt-4 md:mt-0">Última atualização: 29 de dezembro de 2026</span>
           </div>
         </div>
       </div>
