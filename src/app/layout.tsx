@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Montserrat, Playfair_Display, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
+import CustomCursor from "@/components/fx/CustomCursor";
+import { introScript } from "@/components/fx/intro";
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
@@ -34,9 +36,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className="scroll-smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+      </head>
       <body
         className={`${montserrat.variable} ${playfair.variable} ${cormorant.variable} antialiased bg-[#F8F6E5] text-[#1B0F03]`}
       >
+        <CustomCursor />
         {children}
       </body>
     </html>
