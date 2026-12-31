@@ -15,6 +15,8 @@ export type HeroPhoto = {
   title?: string;
   slug?: string;
   imageUrl: string;
+  /** Algumas fotos da galeria do projeto (usadas pelas versões que mostram mais de uma foto). */
+  frames?: string[];
 };
 
 const fallbackPhotos: HeroPhoto[] = [

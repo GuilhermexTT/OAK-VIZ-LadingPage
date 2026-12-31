@@ -40,7 +40,8 @@ export default async function Home() {
     *[_type == "project" && defined(coverImage.secure_url)] | order(order asc)[0...8] {
       title,
       "slug": slug.current,
-      "imageUrl": coverImage.secure_url
+      "imageUrl": coverImage.secure_url,
+      "frames": gallery[0...4].secure_url
     }
   `);
 
