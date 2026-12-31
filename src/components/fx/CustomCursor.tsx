@@ -67,10 +67,12 @@ export default function CustomCursor() {
 
   if (!enabled || inStudio) return null;
 
-  const size = label ? 96 : hover ? 56 : 34;
+  // data-cursor="hide": a área tem um cursor próprio (ex.: o ponto de foco do visor)
+  const hidden = label === 'hide';
+  const size = label && !hidden ? 96 : hover ? 56 : 34;
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-[9999]" style={{ opacity: visible ? 1 : 0, transition: 'opacity .3s' }}>
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[9999]" style={{ opacity: visible && !hidden ? 1 : 0, transition: 'opacity .3s' }}>
       {/* Anel */}
       <motion.div
         className="absolute top-0 left-0 rounded-full flex items-center justify-center"

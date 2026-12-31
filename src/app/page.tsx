@@ -1,5 +1,10 @@
 import Navbar from "@/components/Navbar"; // Updated: 2024-05-08 21:07
 import Hero from "@/components/Hero";
+import HeroVisor from "@/components/HeroVisor";
+import HeroRastro from "@/components/HeroRastro";
+
+// Qual abertura usar: "flutuante" (padrão), "visor" ou "rastro".
+const HERO_VARIANT = process.env.NEXT_PUBLIC_HERO_VARIANT || "flutuante";
 import Marquee from "@/components/fx/Marquee";
 import Preloader from "@/components/fx/Preloader";
 import PortfolioSections from "@/components/PortfolioSections";
@@ -48,7 +53,13 @@ export default async function Home() {
     <main className="min-h-screen">
       <Preloader />
       <Navbar />
-      <Hero photos={heroPhotos} />
+      {HERO_VARIANT === "visor" ? (
+        <HeroVisor photos={heroPhotos} />
+      ) : HERO_VARIANT === "rastro" ? (
+        <HeroRastro photos={heroPhotos} />
+      ) : (
+        <Hero photos={heroPhotos} />
+      )}
       <section aria-label="Serviços" className="force-dark-section bg-[#14250A] text-[#F8F6E5] py-5 md:py-7 font-classic italic font-light text-2xl md:text-4xl tracking-wide">
         <Marquee items={["Fotografia corporativa", "Casamentos", "Eventos", "Retratos executivos", "Vídeo institucional"]} />
       </section>

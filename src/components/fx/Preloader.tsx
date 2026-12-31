@@ -5,15 +5,15 @@ import OakLogo from './OakLogo';
 import { INTRO_SECONDS } from './intro';
 
 /**
- * Abertura com o símbolo da Oak Viz: a folha aparece, a lente foca, o visor pisca,
- * um flash de câmera e a cortina sobe revelando o site.
+ * Abertura com o símbolo da Oak Viz sobre o laranja da marca: o logo "respira" o foco como uma lente
+ * (desfocado, foca, desfoca, foca de novo), o visor pisca, um flash de câmera e a cortina sobe revelando o site.
  * Aparece só na primeira visita da sessão. Se o JavaScript falhar, o CSS esconde a cortina sozinho.
  */
 export default function Preloader() {
   return (
     <div aria-hidden className="oak-preloader fixed inset-0 z-[10000] pointer-events-none">
       <motion.div
-        className="absolute inset-0 bg-[#14250A] flex items-center justify-center"
+        className="absolute inset-0 bg-[#D19C57] flex items-center justify-center"
         initial={{ y: 0 }}
         animate={{ y: '-100%' }}
         transition={{ duration: 0.9, delay: INTRO_SECONDS - 0.6, ease: [0.76, 0, 0.24, 1] }}
@@ -23,9 +23,15 @@ export default function Preloader() {
           } catch {}
         }}
       >
-        <div className="w-28 md:w-36 text-[#F8F6E5]">
-          <OakLogo symbolOnly delay={0.1} />
-        </div>
+        {/* Respiro de foco: desfocado → foca → desfoca → foca */}
+        <motion.div
+          className="w-28 md:w-36 text-[#14250A]"
+          initial={{ filter: 'blur(14px)', scale: 1.08 }}
+          animate={{ filter: ['blur(14px)', 'blur(0px)', 'blur(7px)', 'blur(0px)'], scale: [1.08, 1, 1.04, 1] }}
+          transition={{ duration: 1.1, times: [0, 0.35, 0.6, 1], ease: 'easeInOut' }}
+        >
+          <OakLogo symbolOnly delay={0} />
+        </motion.div>
         {/* Flash de câmera */}
         <motion.div
           className="absolute inset-0 bg-[#F8F6E5]"

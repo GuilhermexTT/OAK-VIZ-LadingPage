@@ -1,7 +1,7 @@
 // Configuração da abertura com o logo (arquivo sem 'use client' para poder ser usado no layout).
 
 /** Duração da abertura, em segundos. A abertura do Hero espera esse tempo na primeira visita. */
-export const INTRO_SECONDS = 2.2;
+export const INTRO_SECONDS = 2.4;
 
 /** true se a abertura vai aparecer nesta visita (só na primeira vez da sessão). */
 export function introWillPlay() {
