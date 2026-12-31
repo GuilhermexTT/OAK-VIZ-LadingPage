@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Volume2 } from 'lucide-react';
 import OakLogo from './OakLogo';
-import { INTRO_SECONDS, INTRO_START_EVENT, WAIT_SECONDS } from './intro';
+import { INTRO_SECONDS, INTRO_START_EVENT } from './intro';
 import { createIntroSound } from './introSound';
 
 /** Momento do flash, em segundos depois que o logo começa a focar. */
@@ -12,10 +12,9 @@ const FLASH_AT = INTRO_SECONDS - 0.85;
 
 /**
  * Abertura com o símbolo da Oak Viz sobre o laranja da marca.
- * 1. O logo aparece desfocado e convida a tocar ("Toque para ouvir").
+ * 1. O logo aparece desfocado com o convite "Clique para acessar o portfólio" e espera o clique (ou uma tecla).
  * 2. Com o toque, a abertura começa com som: o logo "respira" o foco como uma lente
  *    (foca, desfoca, foca de novo) com o som do motor do foco e o bip, e o clique do obturador sai junto com o flash.
- *    Sem toque, depois de WAIT_SECONDS a abertura segue sozinha, sem som.
  * 3. A cortina sobe revelando o site.
  * Aparece só na primeira visita da sessão. Se o JavaScript falhar, o CSS esconde a cortina sozinho.
  */
@@ -29,23 +28,25 @@ export default function Preloader() {
     if (started.current) return;
     started.current = true;
     if (withSound) {
-      sound.current ??= createIntroSound(FLASH_AT);
-      if (sound.current.unlock()) sound.current.play();
+      sound.current?.play();
     }
     (window as unknown as { __oakIntroStarted?: boolean }).__oakIntroStarted = true;
     window.dispatchEvent(new Event(INTRO_START_EVENT));
     setPhase('play');
   }, []);
 
-  // Sem toque, segue sem som depois de um instante.
+  // Prepara o som já na chegada, para o toque só dar o play.
   useEffect(() => {
-    const t = setTimeout(() => start(false), WAIT_SECONDS * 1000);
+    sound.current = createIntroSound(FLASH_AT);
+  }, []);
+
+  // A abertura espera o clique (ou uma tecla). Com o JavaScript rodando, a trava de segurança do CSS sai.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (root.current) root.current.style.animation = 'none';
     const onKey = () => start(true);
     window.addEventListener('keydown', onKey);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener('keydown', onKey);
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, [start]);
 
   const waiting = phase === 'wait';
@@ -54,7 +55,8 @@ export default function Preloader() {
     <div
       aria-hidden
       onClick={waiting ? () => start(true) : undefined}
-      className={`oak-preloader fixed inset-0 z-[10000] ${waiting ? 'cursor-pointer' : 'pointer-events-none'}`}
+      ref={root}
+      className={`oak-preloader oak-failsafe fixed inset-0 z-[10000] ${waiting ? 'cursor-pointer' : 'pointer-events-none'}`}
     >
       <motion.div
         className="absolute inset-0 bg-[#D19C57] flex flex-col items-center justify-center"
@@ -94,14 +96,13 @@ export default function Preloader() {
 
         {/* Convite para tocar */}
         <motion.p
-          className="absolute bottom-[22%] flex items-center gap-2 text-[10px] md:text-[11px] font-bold uppercase tracking-[0.3em] text-[#14250A]/75"
+          className="absolute bottom-[22%] px-6 text-center flex items-center gap-2 text-[10px] md:text-[11px] font-bold uppercase tracking-[0.3em] text-[#14250A]/75"
           initial={{ opacity: 0, y: 6 }}
           animate={waiting ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
           transition={{ duration: 0.4, delay: waiting ? 0.3 : 0 }}
         >
           <Volume2 className="w-4 h-4" strokeWidth={1.8} />
-          <span className="oak-touch">Toque para ouvir</span>
-          <span className="oak-mouse">Clique para ouvir</span>
+          <span>Clique para acessar o portfólio</span>
         </motion.p>
 
         {/* Flash de câmera */}
@@ -116,11 +117,9 @@ export default function Preloader() {
       </motion.div>
       <style>{`
         html.seen-intro .oak-preloader { display: none; }
-        .oak-preloader { animation: oakPreloaderFailsafe 0s linear ${WAIT_SECONDS + INTRO_SECONDS + 2}s forwards; }
+        .oak-failsafe { animation: oakPreloaderFailsafe 0s linear ${INTRO_SECONDS + 4}s forwards; }
         @keyframes oakPreloaderFailsafe { to { visibility: hidden; pointer-events: none; } }
         @media (prefers-reduced-motion: reduce) { .oak-preloader { display: none; } }
-        .oak-mouse { display: none; }
-        @media (hover: hover) and (pointer: fine) { .oak-touch { display: none; } .oak-mouse { display: inline; } }
       `}</style>
     </div>
   );

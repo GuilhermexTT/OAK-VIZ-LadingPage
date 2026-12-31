@@ -9,7 +9,7 @@ import { getOptimizedCloudinaryUrl } from '@/sanity/lib/image';
 import { usePointer } from '@/components/fx/usePointer';
 import Magnetic from '@/components/fx/Magnetic';
 import OakLogo from '@/components/fx/OakLogo';
-import { INTRO_SECONDS, INTRO_START_EVENT, WAIT_SECONDS, introWillPlay } from '@/components/fx/intro';
+import { INTRO_SECONDS, INTRO_START_EVENT, introWillPlay } from '@/components/fx/intro';
 
 export type HeroPhoto = {
   title?: string;
@@ -45,7 +45,7 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
 
   const { x: px, y: py } = usePointer();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  // Na primeira visita, o conteúdo espera a abertura começar (ela aguarda um toque para tocar com som).
+  // Na primeira visita, o conteúdo espera a abertura começar (ela espera o clique da pessoa, que libera o som).
   const [plays] = useState(introWillPlay);
   const [go, setGo] = useState(!plays);
   useEffect(() => {
@@ -53,11 +53,7 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
     const start = () => setGo(true);
     if ((window as unknown as { __oakIntroStarted?: boolean }).__oakIntroStarted) start();
     window.addEventListener(INTRO_START_EVENT, start);
-    const t = setTimeout(start, (WAIT_SECONDS + 0.6) * 1000);
-    return () => {
-      window.removeEventListener(INTRO_START_EVENT, start);
-      clearTimeout(t);
-    };
+    return () => window.removeEventListener(INTRO_START_EVENT, start);
   }, [go]);
   const d = !plays ? 0 : go ? INTRO_SECONDS - 0.4 : 999;
 

@@ -118,54 +118,85 @@ export function introCues(flashAt: number): { at: number; synth: Synth; gain: nu
 }
 
 type AudioCtor = typeof AudioContext;
+export type SoundStatus = 'tocando' | 'tocando (Web Audio)' | 'bloqueado' | 'sem suporte';
 
-/** Prepara o áudio. `unlock()` precisa ser chamado dentro do toque/clique; `play()` toca o roteiro. */
+/** Mistura o roteiro inteiro num só áudio (WAV), para tocar num elemento <audio>. */
+function renderWav(flashAt: number) {
+  const sr = 44100;
+  const cues = introCues(flashAt);
+  const total = Math.ceil(sr * (cues[cues.length - 1].at + 0.4));
+  const mix = new Float32Array(total);
+  for (const c of cues) {
+    const d = c.synth(sr);
+    const s0 = Math.floor(c.at * sr);
+    for (let i = 0; i < d.length && s0 + i < total; i++) mix[s0 + i] += d[i] * c.gain * 0.9;
+  }
+  const buf = new ArrayBuffer(44 + total * 2);
+  const v = new DataView(buf);
+  const str = (o: number, t: string) => [...t].forEach((ch, k) => v.setUint8(o + k, ch.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + total * 2, true); str(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, 'data'); v.setUint32(40, total * 2, true);
+  for (let i = 0; i < total; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, mix[i])) * 32767, true);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+/**
+ * Prepara o som da abertura. `play()` precisa ser chamado direto no toque/clique, senão o navegador bloqueia.
+ * Toca primeiro num elemento <audio> (no iPhone ele toca mesmo com a chave do silencioso ligada, ao contrário do Web Audio);
+ * se o navegador recusar, tenta pelo Web Audio. O resultado vai no evento `oak-intro-sound` (detail = SoundStatus).
+ */
 export function createIntroSound(flashAt: number) {
-  let ctx: AudioContext | null = null;
-  const get = () => {
-    if (ctx) return ctx;
-    const C: AudioCtor | undefined =
-      typeof window === 'undefined' ? undefined : window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext;
-    if (!C) return null;
-    ctx = new C();
-    return ctx;
+  let audio: HTMLAudioElement | null = null;
+  try {
+    audio = new Audio(URL.createObjectURL(renderWav(flashAt)));
+    audio.preload = 'auto';
+    audio.load();
+  } catch {
+    audio = null;
+  }
+  const report = (s: SoundStatus, err?: unknown) =>
+    window.dispatchEvent(new CustomEvent('oak-intro-sound', { detail: { status: s, error: err ? String(err) : '' } }));
+
+  const webAudio = (err?: unknown) => {
+    const C: AudioCtor | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext;
+    if (!C) return report('sem suporte', err);
+    try {
+      const c = new C();
+      const go = () => {
+        const t0 = c.currentTime + 0.02;
+        for (const cue of introCues(flashAt)) {
+          const data = cue.synth(c.sampleRate);
+          const b = c.createBuffer(1, data.length, c.sampleRate);
+          b.getChannelData(0).set(data);
+          const src = c.createBufferSource();
+          src.buffer = b;
+          const g = c.createGain();
+          g.gain.value = cue.gain * 0.9;
+          src.connect(g).connect(c.destination);
+          src.start(t0 + cue.at);
+        }
+        report(c.state === 'running' ? 'tocando (Web Audio)' : 'bloqueado', err ?? c.state);
+      };
+      c.resume().then(go, () => report('bloqueado', err));
+    } catch (e) {
+      report('bloqueado', e);
+    }
   };
+
   return {
-    /** Libera o som. Tem que rodar no mesmo evento do toque, senão o iPhone bloqueia. */
-    unlock() {
-      const c = get();
-      if (!c) return false;
-      try {
-        c.resume();
-        // um buffer mudo tocado no gesto destrava o áudio no Safari antigo
-        const b = c.createBuffer(1, 1, c.sampleRate);
-        const s = c.createBufferSource();
-        s.buffer = b;
-        s.connect(c.destination);
-        s.start(0);
-      } catch {
-        return false;
-      }
-      return true;
-    },
     play() {
-      const c = get();
-      if (!c) return;
-      const t0 = c.currentTime + 0.02;
-      const master = c.createGain();
-      master.gain.value = 0.9;
-      master.connect(c.destination);
-      for (const cue of introCues(flashAt)) {
-        const data = cue.synth(c.sampleRate);
-        const buf = c.createBuffer(1, data.length, c.sampleRate);
-        buf.getChannelData(0).set(data);
-        const src = c.createBufferSource();
-        src.buffer = buf;
-        const g = c.createGain();
-        g.gain.value = cue.gain;
-        src.connect(g).connect(master);
-        src.start(t0 + cue.at);
-      }
+      try {
+        // Safari 17+: trata o som como mídia que a pessoa pediu para ouvir
+        const nav = navigator as unknown as { audioSession?: { type: string } };
+        if (nav.audioSession) nav.audioSession.type = 'playback';
+      } catch {}
+      if (!audio) return webAudio();
+      audio.currentTime = 0;
+      const p = audio.play();
+      if (p && typeof p.then === 'function') p.then(() => report('tocando'), (e) => webAudio(e));
+      else report('tocando');
     },
   };
 }

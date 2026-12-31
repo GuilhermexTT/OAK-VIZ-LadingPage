@@ -3,12 +3,6 @@
 /** Duração da abertura, em segundos. A abertura do Hero espera esse tempo na primeira visita. */
 export const INTRO_SECONDS = 2.4;
 
-/**
- * Quanto tempo a abertura espera um toque (para tocar com som) antes de seguir sozinha, sem som, em segundos.
- * Os navegadores não deixam tocar som antes de um toque ou clique.
- */
-export const WAIT_SECONDS = 2.2;
-
 /** Evento disparado no window quando a animação do logo começa (com ou sem som). */
 export const INTRO_START_EVENT = 'oak-intro-start';
 
