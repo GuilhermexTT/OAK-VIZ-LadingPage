@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ProjectGallery from '@/components/ProjectGallery';
+import { ViewfinderLine } from '@/components/fx/FocusFrame';
 
 export const revalidate = 0; // Desativa o cache para que edições no Sanity Studio apareçam imediatamente ao atualizar
 
@@ -63,6 +64,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             >
               ← Voltar para {project.categoryName}
             </Link>
+            <ViewfinderLine className="mt-2" items={[project.categoryName, `${project.gallery.length} fotos`]} />
             <h1 className="font-serif text-5xl md:text-7xl text-marrom-escuro-1 mt-4 font-light">
               {project.title}
             </h1>

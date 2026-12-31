@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getOptimizedCloudinaryUrl } from '@/sanity/lib/image';
+import FocusFrame from '@/components/fx/FocusFrame';
 
 
 interface ProjectGalleryProps {
@@ -48,17 +49,20 @@ export default function ProjectGallery({ images, projectTitle }: ProjectGalleryP
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: index * 0.1 }}
+            transition={{ duration: 0.8, delay: (index % 2) * 0.1 }}
             className="relative w-full rounded-[24px] overflow-hidden break-inside-avoid group cursor-zoom-in shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.15)] transition-all duration-500"
             onClick={() => openLightbox(index)}
           >
-            <Image
-              src={getOptimizedCloudinaryUrl(imgUrl, 1200)}
-              alt={`Foto ${index + 1} de ${projectTitle}`}
-              width={1200}
-              height={1600}
-              className="w-full h-auto object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-[1.03]"
-            />
+            <FocusFrame label={String(index + 1).padStart(3, '0')}>
+              <Image
+                src={getOptimizedCloudinaryUrl(imgUrl, 1200)}
+                alt={`Foto ${index + 1} de ${projectTitle}`}
+                width={1200}
+                height={1600}
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="w-full h-auto object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-[1.03]"
+              />
+            </FocusFrame>
             {/* Hover Overlay with Icon */}
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-500 flex items-center justify-center">
               <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 bg-white/10 backdrop-blur-md p-4 rounded-full border border-white/20">
@@ -129,10 +133,28 @@ export default function ProjectGallery({ images, projectTitle }: ProjectGalleryP
               />
             </motion.div>
 
+            {/* Visor discreto: cantos, contador e flash rápido ao trocar de foto */}
+            <motion.div
+              key={`flash-${selectedIndex}`}
+              aria-hidden
+              className="absolute inset-0 z-[105] bg-[#F8F6E5] pointer-events-none"
+              initial={{ opacity: 0.18 }}
+              animate={{ opacity: 0 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+            />
+            <div aria-hidden className="absolute inset-4 md:inset-8 z-[104] pointer-events-none text-[10px] md:text-[11px] font-semibold tracking-[0.2em] tabular-nums text-white/60">
+              {['top-0 left-0 border-t border-l', 'top-0 right-0 border-t border-r', 'bottom-0 left-0 border-b border-l', 'bottom-0 right-0 border-b border-r'].map((c) => (
+                <span key={c} className={`absolute w-6 h-6 md:w-10 md:h-10 ${c} border-white/40`} />
+              ))}
+              <div className="absolute top-2 left-3 md:top-3 md:left-5 flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D19C57]" /> PLAY
+              </div>
+            </div>
+
             {/* Bottom Controls / Info */}
             <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
-              <div className="text-white/60 font-light tracking-widest text-sm">
-                {selectedIndex + 1} / {images.length}
+              <div className="text-white/60 font-semibold tracking-[0.25em] text-[11px] tabular-nums">
+                {String(selectedIndex + 1).padStart(4, '0')} / {String(images.length).padStart(4, '0')}
               </div>
               <div className="md:hidden flex items-center gap-2 text-white/40 text-[10px] uppercase tracking-widest animate-pulse">
                 <ChevronLeft className="w-3 h-3" />
