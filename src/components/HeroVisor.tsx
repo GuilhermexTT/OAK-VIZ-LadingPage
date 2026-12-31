@@ -9,7 +9,7 @@ import { getOptimizedCloudinaryUrl } from '@/sanity/lib/image';
 import { usePointer } from '@/components/fx/usePointer';
 import Magnetic from '@/components/fx/Magnetic';
 import OakLogo from '@/components/fx/OakLogo';
-import { INTRO_SECONDS, introWillPlay } from '@/components/fx/intro';
+import { INTRO_SECONDS, INTRO_START_EVENT, WAIT_SECONDS, introWillPlay } from '@/components/fx/intro';
 
 export type HeroPhoto = {
   title?: string;
@@ -45,7 +45,21 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
 
   const { x: px, y: py } = usePointer();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const [d] = useState(() => (introWillPlay() ? INTRO_SECONDS - 0.4 : 0));
+  // Na primeira visita, o conteúdo espera a abertura começar (ela aguarda um toque para tocar com som).
+  const [plays] = useState(introWillPlay);
+  const [go, setGo] = useState(!plays);
+  useEffect(() => {
+    if (go) return;
+    const start = () => setGo(true);
+    if ((window as unknown as { __oakIntroStarted?: boolean }).__oakIntroStarted) start();
+    window.addEventListener(INTRO_START_EVENT, start);
+    const t = setTimeout(start, (WAIT_SECONDS + 0.6) * 1000);
+    return () => {
+      window.removeEventListener(INTRO_START_EVENT, start);
+      clearTimeout(t);
+    };
+  }, [go]);
+  const d = !plays ? 0 : go ? INTRO_SECONDS - 0.4 : 999;
 
   // Ponto de foco em % da tela
   const fx = useTransform(px, [-1, 1], [8, 92]);
@@ -154,6 +168,7 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
 
       {/* Moldura do visor */}
       <motion.div
+        key={go ? 'go' : 'wait'}
         aria-hidden
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -202,7 +217,7 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
       </motion.div>
 
       {/* Conteúdo central */}
-      <motion.div style={{ opacity: contentOpacity }} className="relative z-20 h-full container mx-auto px-4 flex flex-col items-center justify-center pointer-events-none">
+      <motion.div key={go ? 'go' : 'wait'} style={{ opacity: contentOpacity }} className="relative z-20 h-full container mx-auto px-4 flex flex-col items-center justify-center pointer-events-none">
         <h1 className="w-[78%] max-w-[460px] md:max-w-[600px] lg:max-w-[680px] mb-6 md:mb-8 text-[#F8F6E5] drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
           <OakLogo className="w-full h-auto" px={px} py={py} delay={d} title="Oak Viz" />
         </h1>
