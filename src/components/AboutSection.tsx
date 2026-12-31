@@ -1,12 +1,25 @@
 'use client';
 
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import OakLogo from '@/components/fx/OakLogo';
 
 export default function AboutSection() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const imgY = useTransform(scrollYProgress, [0, 1], ['-8%', '8%']);
+  const imgScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.1, 1, 1.1]);
+  const markRotate = useTransform(scrollYProgress, [0, 1], [-25, 25]);
+  const markY = useTransform(scrollYProgress, [0, 1], ['-10%', '10%']);
+
   return (
-    <section id="sobre" className="bg-[#14250A] text-[#F8F6E5] py-24 md:py-32 px-8 overflow-hidden force-dark-section">
-      <div className="container mx-auto max-w-6xl">
+    <section ref={ref} id="sobre" className="relative bg-[#14250A] text-[#F8F6E5] py-24 md:py-32 px-8 overflow-hidden force-dark-section">
+      {/* Símbolo da Oak Viz gigante ao fundo, girando devagar com o scroll */}
+      <motion.div aria-hidden style={{ rotate: markRotate, y: markY }} className="pointer-events-none absolute -right-[15%] top-[5%] w-[70vw] max-w-[900px] text-[#F8F6E5] opacity-[0.05]">
+        <OakLogo symbolOnly intro={false} className="w-full h-auto" title="" />
+      </motion.div>
+      <div className="relative container mx-auto max-w-6xl">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
           
           {/* Image Column */}
@@ -17,13 +30,15 @@ export default function AboutSection() {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="relative w-full aspect-[4/5] lg:aspect-[3/4] bg-[#DC9949] rounded-[24px] overflow-hidden shadow-2xl p-6 md:p-12"
           >
-            <Image 
-              src="/identidade-visual/sobre-nos.jpg"
-              alt="Sobre a Oak Viz"
-              fill
-              className="object-contain"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-            />
+            <motion.div style={{ y: imgY, scale: imgScale }} className="absolute inset-6 md:inset-12">
+              <Image 
+                src="/identidade-visual/sobre-nos.jpg"
+                alt="Sobre a Oak Viz"
+                fill
+                className="object-contain"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+              />
+            </motion.div>
           </motion.div>
 
           {/* Text Column */}

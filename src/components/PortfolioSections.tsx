@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { getOptimizedCloudinaryUrl } from '@/sanity/lib/image';
+import TiltCard from '@/components/fx/TiltCard';
 
 
 const defaultNiches = [
@@ -64,7 +65,8 @@ export default function PortfolioSections({ portfolioItems = [] }: Props) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16 max-w-4xl mx-auto">
           {displayItems.map((niche, index) => {
             const cardContent = (
-              <div className="group flex flex-col cursor-pointer bg-white rounded-[24px] overflow-hidden shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.15)] transition-all duration-500 h-full w-full">
+              <TiltCard className="rounded-[24px]">
+              <div data-cursor="Abrir" className="group flex flex-col cursor-pointer bg-white rounded-[24px] overflow-hidden shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] hover:shadow-[0_30px_60px_-20px_rgba(20,37,10,0.35)] transition-shadow duration-500 h-full w-full">
                 {/* Image Container */}
                 <div className="relative w-full aspect-[4/5] overflow-hidden">
                   <Image 
@@ -85,21 +87,22 @@ export default function PortfolioSections({ portfolioItems = [] }: Props) {
                   
                   {/* Hover Indicator */}
                   <motion.span 
-                    className="text-[#587149] text-[10px] uppercase tracking-[0.3em] font-medium mt-4 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    className="text-[#587149] text-[10px] uppercase tracking-[0.3em] font-medium mt-4 opacity-60 md:opacity-0 md:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500"
                   >
                     Explorar Galeria
                   </motion.span>
                 </div>
               </div>
+              </TiltCard>
             );
 
             return (
               <motion.div 
                 key={niche.category}
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 80, rotate: index % 2 ? 3 : -3 }}
+                whileInView={{ opacity: 1, y: 0, rotate: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.8, delay: index * 0.2 }}
+                transition={{ duration: 1.1, delay: index * 0.15, ease: [0.16, 1, 0.3, 1] }}
                 className="h-full"
               >
                 {niche.slug ? (
