@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ProjectGrid from '@/components/ProjectGrid';
+import { ViewfinderLine } from '@/components/fx/FocusFrame';
 
 export const revalidate = 0; // Desativa o cache para dados sempre frescos imediatamente após edições no Sanity
 
@@ -11,6 +12,7 @@ type Project = {
   title: string;
   slug: string;
   imageUrl: string;
+  photoCount?: number;
 };
 
 export default async function PortfolioCategoryPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -23,13 +25,14 @@ export default async function PortfolioCategoryPage({ params }: { params: Promis
       _id,
       title,
       "slug": slug.current,
-      "imageUrl": coverImage.secure_url
+      "imageUrl": coverImage.secure_url,
+      "photoCount": count(gallery)
     }
   `, { slug: decodedSlug });
 
-  const categoryName = slug === 'casamento' ? 'Casamento' : slug === 'corporativo' ? 'Corporativo' : slug;
+  const categoryName = slug === 'casamento' ? 'Casamento' : slug === 'corporativo' ? 'Corporativo' : slug === 'imobiliario' ? 'Imobiliário' : slug;
 
-  if (slug !== 'casamento' && slug !== 'corporativo') {
+  if (slug !== 'casamento' && slug !== 'corporativo' && slug !== 'imobiliario') {
     return (
       <main className="min-h-screen bg-branco-creme-1 text-marrom-escuro-1 flex flex-col items-center justify-center">
         <h1 className="font-serif text-3xl">Categoria não encontrada</h1>
@@ -51,6 +54,7 @@ export default async function PortfolioCategoryPage({ params }: { params: Promis
             >
               ← Voltar para o Início
             </Link>
+            <ViewfinderLine className="mb-5" items={['Portfólio', `${String(projects.length).padStart(2, '0')} ${projects.length === 1 ? 'projeto' : 'projetos'}`]} />
             <h1 className="font-serif text-4xl md:text-5xl text-marrom-escuro-1 tracking-tight uppercase">
               {categoryName}
             </h1>

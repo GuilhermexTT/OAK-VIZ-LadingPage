@@ -13,6 +13,7 @@ export const portfolioType = defineType({
         list: [
           { title: 'CASAMENTO', value: 'CASAMENTO' },
           { title: 'CORPORATIVO', value: 'CORPORATIVO' },
+          { title: 'IMOBILIÁRIO', value: 'IMOBILIÁRIO' },
         ],
         layout: 'radio',
       },

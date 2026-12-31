@@ -29,6 +29,7 @@ export const projectType = defineType({
         list: [
           { title: 'Casamento', value: 'casamento' },
           { title: 'Corporativo', value: 'corporativo' },
+          { title: 'Imobiliário', value: 'imobiliario' },
         ],
         layout: 'radio',
       },

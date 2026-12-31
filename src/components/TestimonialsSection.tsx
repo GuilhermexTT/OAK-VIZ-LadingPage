@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { getOptimizedCloudinaryUrl } from '@/sanity/lib/image';
+import { getFaceThumbUrl } from '@/sanity/lib/image';
 
 
 type Testimonial = {
@@ -78,7 +78,7 @@ export default function TestimonialsSection({ testimonials = [] }: Props) {
                 <div className="flex flex-col items-center">
                   {t.imageUrl && (
                     <div className="relative w-14 h-14 rounded-full overflow-hidden mb-4 border border-[#14250A]/10 shadow-sm">
-                      <Image src={getOptimizedCloudinaryUrl(t.imageUrl, 150)} alt={t.name} fill className="object-cover" />
+                      <Image src={getFaceThumbUrl(t.imageUrl, 200)} alt={t.name} fill sizes="56px" className="object-cover object-[50%_20%]" />
                     </div>
                   )}
                   <h4 className="font-sans font-medium text-[#1B0F03] text-[13px] uppercase tracking-[0.15em]">{t.name}</h4>

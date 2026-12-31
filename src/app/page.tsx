@@ -50,7 +50,7 @@ export default async function Home() {
       <Navbar />
       <HeroVisor photos={heroPhotos} />
       <section aria-label="Serviços" className="force-dark-section bg-[#14250A] text-[#F8F6E5] py-5 md:py-7 font-classic italic font-light text-2xl md:text-4xl tracking-wide">
-        <Marquee baseVelocity={-0.8} items={["Fotografia corporativa", "Casamentos", "Eventos", "Retratos executivos", "Vídeo institucional"]} />
+        <Marquee baseVelocity={-0.35} items={["Fotografia corporativa", "Casamentos", "Eventos", "Retratos executivos", "Vídeo institucional"]} />
       </section>
       <PortfolioSections portfolioItems={portfolioItems} />
       <AboutSection />
