@@ -10,7 +10,12 @@ import { usePointer } from '@/components/fx/usePointer';
 import Magnetic from '@/components/fx/Magnetic';
 import OakLogo from '@/components/fx/OakLogo';
 import { INTRO_SECONDS, introWillPlay } from '@/components/fx/intro';
-import type { HeroPhoto } from '@/components/Hero';
+
+export type HeroPhoto = {
+  title?: string;
+  slug?: string;
+  imageUrl: string;
+};
 
 const fallbackPhotos: HeroPhoto[] = [
   { title: 'Casamento', imageUrl: '/identidade-visual/Casamento.jpg' },

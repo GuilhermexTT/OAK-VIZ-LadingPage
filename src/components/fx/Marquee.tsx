@@ -12,7 +12,7 @@ export default function Marquee({ items, baseVelocity = -2, className = '' }: { 
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
   const smooth = useSpring(scrollVelocity, { damping: 50, stiffness: 400 });
-  const factor = useTransform(smooth, [-1000, 0, 1000], [-4, 0, 4], { clamp: false });
+  const factor = useTransform(smooth, [-1000, 0, 1000], [-2, 0, 2], { clamp: false });
   const dir = useRef(1);
 
   useAnimationFrame((_, delta) => {
