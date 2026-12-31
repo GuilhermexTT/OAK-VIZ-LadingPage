@@ -3,6 +3,9 @@
 /** Duração da abertura, em segundos. A abertura do Hero espera esse tempo na primeira visita. */
 export const INTRO_SECONDS = 2.4;
 
+/** Evento disparado no window quando a animação do logo começa (com ou sem som). */
+export const INTRO_START_EVENT = 'oak-intro-start';
+
 /** true se a abertura vai aparecer nesta visita (só na primeira vez da sessão). */
 export function introWillPlay() {
   if (typeof document === 'undefined') return false;
