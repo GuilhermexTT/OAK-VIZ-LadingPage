@@ -37,8 +37,9 @@ export default async function Home() {
 
   // Capas dos projetos que passam no visor da abertura
   const heroPhotos = await client.fetch(`
-    *[_type == "project" && defined(coverImage.secure_url)] | order(order asc)[0...8] {
+    *[_type == "project" && defined(coverImage.secure_url)] | order(order asc)[0...24] {
       title,
+      category,
       "slug": slug.current,
       "imageUrl": coverImage.secure_url,
       "frames": gallery[0...4].secure_url
