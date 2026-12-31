@@ -26,3 +26,15 @@ export const getOptimizedCloudinaryUrl = (url: string | undefined, width?: numbe
   return url;
 };
 
+
+/**
+ * Recorte quadrado centrado no rosto (para fotos de depoimento).
+ * Usa a detecção de rosto do Cloudinary na entrega; a foto original não é alterada.
+ */
+export const getFaceThumbUrl = (url: string | undefined, size = 200) => {
+  if (!url) return '';
+  if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
+    return url.replace('/upload/', `/upload/c_thumb,g_face,z_0.75,w_${size},h_${size},q_auto,f_auto/`);
+  }
+  return url;
+};
