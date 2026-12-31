@@ -61,7 +61,7 @@ export default function AboutSection() {
                 Nascemos com o propósito de unir a solidez do mercado corporativo à sensibilidade da fotografia de casamento, criando imagens que transmitem autoridade e valor às marcas e guardam, com delicadeza e verdade, a emoção de cada celebração.
               </p>
               <p>
-                Entregamos soluções visuais completas e estratégicas para o mercado corporativo e para casamentos.
+                Entregamos soluções visuais completas e estratégicas para o mercado corporativo, o mercado imobiliário e para casamentos.
               </p>
               <p>
                 Nosso trabalho abrange desde retratos executivos de alto nível e vídeos institucionais até a cobertura de eventos empresariais e a fotografia de casamentos, sempre com olhar atento aos detalhes que tornam cada história única.

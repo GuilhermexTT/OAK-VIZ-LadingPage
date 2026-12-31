@@ -21,6 +21,13 @@ const defaultNiches = [
     imageUrl: '/identidade-visual/corporativo.jpg',
     position: 'center',
     scaleClass: 'scale-110 group-hover:scale-[1.15]'
+  },
+  {
+    category: 'IMOBILIÁRIO',
+    slug: 'imobiliario',
+    imageUrl: '/identidade-visual/Imobiliario.jpg',
+    position: '30% center',
+    scaleClass: 'scale-100 group-hover:scale-105'
   }
 ];
 
@@ -62,7 +69,7 @@ export default function PortfolioSections({ portfolioItems = [] }: Props) {
         </motion.div>
 
         {/* Grid Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-8 lg:gap-12 max-w-6xl mx-auto">
           {displayItems.map((niche, index) => {
             const cardContent = (
               <TiltCard className="rounded-[24px]">
@@ -99,7 +106,7 @@ export default function PortfolioSections({ portfolioItems = [] }: Props) {
             return (
               <motion.div 
                 key={niche.category}
-                initial={{ opacity: 0, y: 80, rotate: index % 2 ? 3 : -3 }}
+                initial={{ opacity: 0, y: 80, rotate: [-3, 0, 3][index % 3] }}
                 whileInView={{ opacity: 1, y: 0, rotate: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 1.1, delay: index * 0.15, ease: [0.16, 1, 0.3, 1] }}
