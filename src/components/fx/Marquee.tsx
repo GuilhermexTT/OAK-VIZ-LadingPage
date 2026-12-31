@@ -1,11 +1,10 @@
 'use client';
 
-import { useRef } from 'react';
 import OakLogo from './OakLogo';
 import { motion, useScroll, useVelocity, useSpring, useTransform, useMotionValue, useAnimationFrame, wrap } from 'framer-motion';
 
 /**
- * Faixa de texto infinita. Anda sozinha e acelera (ou inverte) conforme a velocidade do scroll.
+ * Faixa de texto infinita. Anda sozinha, sempre na mesma direção, e acelera um pouco quando a página rola.
  */
 export default function Marquee({ items, baseVelocity = -2, className = '' }: { items: string[]; baseVelocity?: number; className?: string }) {
   const baseX = useMotionValue(0);
@@ -13,14 +12,9 @@ export default function Marquee({ items, baseVelocity = -2, className = '' }: { 
   const scrollVelocity = useVelocity(scrollY);
   const smooth = useSpring(scrollVelocity, { damping: 50, stiffness: 400 });
   const factor = useTransform(smooth, [-1000, 0, 1000], [-0.6, 0, 0.6], { clamp: false });
-  const dir = useRef(1);
-
+  // Sempre na mesma direção: o scroll (para cima ou para baixo) só acelera um pouco.
   useAnimationFrame((_, delta) => {
-    let move = dir.current * baseVelocity * (delta / 1000);
-    const f = factor.get();
-    if (f < 0) dir.current = -1;
-    else if (f > 0) dir.current = 1;
-    move += dir.current * move * f;
+    const move = baseVelocity * (delta / 1000) * (1 + Math.min(0.6, Math.abs(factor.get())));
     baseX.set(baseX.get() + move);
   });
 
