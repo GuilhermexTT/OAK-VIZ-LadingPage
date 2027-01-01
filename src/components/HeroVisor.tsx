@@ -9,14 +9,12 @@ import { getOptimizedCloudinaryUrl } from '@/sanity/lib/image';
 import { usePointer } from '@/components/fx/usePointer';
 import Magnetic from '@/components/fx/Magnetic';
 import OakLogo from '@/components/fx/OakLogo';
-import ModeDial, { type DialMode } from '@/components/fx/ModeDial';
 import { INTRO_SECONDS, INTRO_START_EVENT, introWillPlay } from '@/components/fx/intro';
 
 export type HeroPhoto = {
   title?: string;
   slug?: string;
   imageUrl: string;
-  category?: string;
   /** Algumas fotos da galeria do projeto (usadas pelas versões que mostram mais de uma foto). */
   frames?: string[];
 };
@@ -24,13 +22,6 @@ export type HeroPhoto = {
 const fallbackPhotos: HeroPhoto[] = [
   { title: 'Casamento', imageUrl: '/identidade-visual/Casamento.jpg' },
   { title: 'Corporativo', imageUrl: '/identidade-visual/corporativo.jpg' },
-];
-
-// Modos do disco, na ordem em que aparecem (o do meio começa escolhido).
-const MODES: DialMode[] = [
-  { key: 'casamento', label: 'Casamento' },
-  { key: 'corporativo', label: 'Corporativo' },
-  { key: 'imobiliario', label: 'Imobiliário' },
 ];
 
 // Valores de exposição que o visor mostra (mudam conforme o mouse anda).
@@ -46,23 +37,7 @@ const pick = (list: string[], v: number) => list[Math.min(list.length - 1, Math.
  */
 export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
   const ref = useRef<HTMLElement>(null);
-  const all = (photos.length ? photos : fallbackPhotos).filter((p) => p.imageUrl);
-  // Só entram no disco os tipos de trabalho que têm fotos.
-  const modes = MODES.filter((m) => all.some((p) => p.category === m.key));
-  const [mode, setMode] = useState(() => Math.max(0, modes.findIndex((m) => m.key === 'corporativo')));
-  const modeKey = modes[mode]?.key;
-  // Fotos do modo escolhido: a capa e algumas fotos da galeria de cada projeto.
-  const list: HeroPhoto[] = (() => {
-    const inMode = modes.length ? all.filter((p) => p.category === modeKey) : all;
-    const out: HeroPhoto[] = [];
-    const max = Math.max(0, ...inMode.map((p) => p.frames?.length ?? 0));
-    for (let k = -1; k < max; k++)
-      for (const p of inMode) {
-        const url = k < 0 ? p.imageUrl : p.frames?.[k];
-        if (url) out.push({ ...p, imageUrl: url });
-      }
-    return out.length ? out : all;
-  })();
+  const list = (photos.length ? photos : fallbackPhotos).filter((p) => p.imageUrl);
   const [index, setIndex] = useState(0);
   const [shots, setShots] = useState(1);
   const [flash, setFlash] = useState(0);
@@ -124,21 +99,12 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
     return () => clearInterval(t);
   }, [shoot]);
 
-  const changeMode = (i: number) => {
-    if (i === mode) return;
-    lastShot.current = performance.now();
-    setMode(i);
-    setIndex(0);
-    setFlash((n) => n + 1);
-    setShots((n) => n + 1);
-  };
-
   const onClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('a, button, [data-dial]')) return;
+    if ((e.target as HTMLElement).closest('a, button')) return;
     shoot();
   };
 
-  const photo = list[index % list.length];
+  const photo = list[index];
   const src = photo ? getOptimizedCloudinaryUrl(photo.imageUrl, 1920) : '';
   const counter = String(shots).padStart(4, '0');
   const slogan = 'A imagem fala antes de tudo'.split(' ');
@@ -154,7 +120,7 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
       <motion.div className="absolute inset-0" style={{ scale: photoScale }}>
         <AnimatePresence initial={false}>
           <motion.div
-            key={`${modeKey}-${index}`}
+            key={index}
             className="absolute inset-0"
             initial={{ opacity: 0, scale: 1.06 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -211,7 +177,7 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
           <span key={c} className={`absolute w-8 h-8 md:w-12 md:h-12 ${c} border-[#F8F6E5]/70`} />
         ))}
         <div className="absolute top-3 left-4 md:top-4 md:left-6 flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#D19C57] animate-pulse" /> {modes[mode] ? `MODO ${modes[mode].label.toUpperCase()}` : 'AF-C · RAW'}
+          <span className="w-2 h-2 rounded-full bg-[#D19C57] animate-pulse" /> AF-C · RAW
         </div>
         <div className="absolute top-3 right-4 md:top-4 md:right-6 flex items-center gap-2">
           <span>{counter}</span>
@@ -221,16 +187,16 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
             <span className="w-1.5 h-2 bg-[#F8F6E5]/80" />
           </span>
         </div>
-        <div className="absolute bottom-3 left-4 md:left-1/2 md:-translate-x-1/2 md:bottom-4 flex items-center gap-3 md:gap-8 whitespace-nowrap">
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 md:bottom-4 flex items-center gap-4 md:gap-8 whitespace-nowrap">
           <span>{exposure.s}</span>
           <span>{exposure.f}</span>
           <span>ISO {exposure.iso}</span>
           <span className="hidden md:inline">±0.0</span>
         </div>
         {/* Nome do projeto que está no visor */}
-        <AnimatePresence initial={false}>
+        <AnimatePresence mode="wait">
           <motion.div
-            key={`${modeKey}-${index}`}
+            key={index}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -247,18 +213,6 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
           </motion.div>
         </AnimatePresence>
       </motion.div>
-
-      {/* Disco de modos: no canto de baixo, à direita */}
-      {modes.length > 1 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: go ? 1 : 0, y: go ? 0 : 20 }}
-          transition={{ duration: 1, delay: d + 1.8 }}
-          className="absolute z-30 right-0 bottom-0"
-        >
-          <ModeDial modes={modes} value={mode} onChange={changeMode} />
-        </motion.div>
-      )}
 
       {/* Conteúdo central */}
       <motion.div key={go ? 'go' : 'wait'} style={{ opacity: contentOpacity }} className="relative z-20 h-full container mx-auto px-4 flex flex-col items-center justify-center pointer-events-none">
