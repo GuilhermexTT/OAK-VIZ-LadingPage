@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ProjectGrid from '@/components/ProjectGrid';
 import { ViewfinderLine } from '@/components/fx/FocusFrame';
+import DarkroomReveal from '@/components/fx/DarkroomReveal';
 
 export const revalidate = 0; // Desativa o cache para dados sempre frescos imediatamente após edições no Sanity
 
@@ -29,6 +30,12 @@ export default async function PortfolioCategoryPage({ params }: { params: Promis
       "photoCount": count(gallery)
     }
   `, { slug: decodedSlug });
+
+  // Foto da câmara escura no fim da página: a terceira foto da galeria do primeiro projeto da categoria.
+  const revealUrl = await client.fetch<string | null>(
+    `*[_type == "project" && (category == $slug || lower(category) == $slug)] | order(order asc)[0].gallery[2].secure_url`,
+    { slug: decodedSlug },
+  );
 
   const categoryName = slug === 'casamento' ? 'Casamento' : slug === 'corporativo' ? 'Corporativo' : slug === 'imobiliario' ? 'Imobiliário' : slug;
 
@@ -75,6 +82,8 @@ export default async function PortfolioCategoryPage({ params }: { params: Promis
           )}
         </div>
       </div>
+
+      {revealUrl && <DarkroomReveal imageUrl={revealUrl} title={categoryName} />}
 
       <Footer />
     </main>
