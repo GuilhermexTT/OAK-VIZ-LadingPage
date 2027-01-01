@@ -10,12 +10,13 @@ export type DialMode = { key: string; label: string };
 // e só um quarto aparece, como o botão de modos na ponta da câmera.
 const C = 200; // centro (canto) no viewBox 0..200
 const INDEX = 225; // ângulo da marca fixa (diagonal)
-const STEP = 31; // graus entre um modo e outro
+const STEP = 34; // graus entre um modo e outro
 const R_OUT = 192;
-const R_KNURL = 184;
-const R_TEXT = 156;
-const R_ICON = 128;
-const R_FACE = 108;
+const R_BAND = 162; // linha entre a faixa do nome e os ícones
+const R_TEXT = 172; // nome do modo escolhido
+const R_ICON = 132; // ícones dos modos
+const R_BTN = 88; // botão dourado do canto
+const R_BTN_TEXT = 60;
 
 const rad = (d: number) => (d * Math.PI) / 180;
 const pt = (r: number, a: number) => [C + r * Math.cos(rad(a)), C + r * Math.sin(rad(a))] as const;
@@ -116,6 +117,21 @@ export default function ModeDial({
         onPointerCancel={() => (drag.current = null)}
         className="relative w-[172px] h-[172px] md:w-[240px] md:h-[240px] touch-none cursor-grab active:cursor-grabbing outline-none"
       >
+        {/* corpo do disco (fixo) */}
+        <svg aria-hidden viewBox="0 0 200 200" className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
+          <defs>
+            <radialGradient id={`f-${uid}`} cx="200" cy="200" r="192" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#141413" />
+              <stop offset="70%" stopColor="#1d1d1b" />
+              <stop offset="100%" stopColor="#262522" />
+            </radialGradient>
+          </defs>
+          <circle cx={C} cy={C} r={R_OUT} fill={`url(#f-${uid})`} />
+          <circle cx={C} cy={C} r={R_OUT - 0.5} fill="none" stroke="rgba(248,246,229,0.28)" strokeWidth="1" />
+          <circle cx={C} cy={C} r={R_BAND} fill="none" stroke="rgba(248,246,229,0.14)" strokeWidth="0.8" />
+        </svg>
+
+        {/* ícones dos modos: só eles giram, bem separados */}
         <motion.svg
           viewBox="0 0 200 200"
           className="absolute inset-0 w-full h-full overflow-visible"
@@ -123,32 +139,14 @@ export default function ModeDial({
           animate={{ rotate: -(value - start) * STEP }}
           transition={{ type: 'spring', stiffness: 220, damping: 20 }}
         >
-          <defs>
-            <radialGradient id={`f-${uid}`} cx="200" cy="200" r="192" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#151514" />
-              <stop offset="55%" stopColor="#1f1f1d" />
-              <stop offset="85%" stopColor="#2b2a27" />
-              <stop offset="100%" stopColor="#171716" />
-            </radialGradient>
-            {modes.map((m, i) => (
-              <path key={m.key} id={`t-${uid}-${i}`} d={arc(R_TEXT, base(i) - 28, base(i) + 28)} />
-            ))}
-          </defs>
-          {/* corpo do disco */}
-          <circle cx={C} cy={C} r={R_OUT} fill={`url(#f-${uid})`} fillOpacity="0.92" />
-          <circle cx={C} cy={C} r={R_OUT - 0.5} fill="none" stroke="rgba(248,246,229,0.25)" strokeWidth="1" />
-          {/* serrilhado da borda */}
-          {Array.from({ length: 140 }).map((_, i) => {
-            const a = i * 2.6;
-            const [x1, y1] = pt(R_KNURL, a);
-            const [x2, y2] = pt(R_OUT - 2, a);
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(0,0,0,0.35)" strokeWidth="0.9" />;
+          {/* pontinhos entre um modo e outro */}
+          {modes.slice(1).map((m, i) => {
+            const [x, y] = pt(R_ICON, base(i) + STEP / 2);
+            return <circle key={m.key} cx={x} cy={y} r="1.6" fill="rgba(248,246,229,0.3)" />;
           })}
-          <circle cx={C} cy={C} r={R_KNURL - 2} fill="none" stroke="rgba(248,246,229,0.12)" strokeWidth="0.8" />
-          <circle cx={C} cy={C} r={R_FACE + 4} fill="none" stroke="rgba(248,246,229,0.12)" strokeWidth="0.8" />
-          {/* modos: ícone e nome em curva */}
           {modes.map((m, i) => {
             const on = i === value;
+            const [x, y] = pt(R_ICON, base(i));
             return (
               <g
                 key={m.key}
@@ -161,44 +159,50 @@ export default function ModeDial({
                   if (!drag.current?.moved) go(i);
                 }}
               >
-                <path d={arc((R_TEXT + R_ICON) / 2 - 4, base(i) - STEP / 2, base(i) + STEP / 2)} stroke="transparent" strokeWidth="64" fill="none" />
-                <g transform={`rotate(${base(i) + 90} ${C} ${C}) translate(100 ${C - R_ICON - 30})`}>
-                  <Icon k={m.key} color={on ? '#D19C57' : 'rgba(248,246,229,0.55)'} />
+                <circle cx={x} cy={y} r="17" fill={on ? 'rgba(209,156,87,0.16)' : 'transparent'} stroke={on ? 'rgba(209,156,87,0.7)' : 'rgba(248,246,229,0.15)'} strokeWidth="1" />
+                <g transform={`rotate(${base(i) + 90} ${C} ${C}) translate(100 ${C - R_ICON - 31})`}>
+                  <Icon k={m.key} color={on ? '#D19C57' : 'rgba(248,246,229,0.7)'} />
                 </g>
-                <text fontSize="11" fontWeight={on ? 700 : 600} letterSpacing="1.2" fill={on ? '#F8F6E5' : 'rgba(248,246,229,0.5)'}>
-                  <textPath href={`#t-${uid}-${i}`} startOffset="50%" textAnchor="middle">
-                    {m.label.toUpperCase()}
-                  </textPath>
-                </text>
               </g>
             );
           })}
         </motion.svg>
 
-        {/* marca fixa que aponta o modo escolhido */}
+        {/* nome do modo escolhido, em curva na borda, e a marca que aponta para ele (fixos) */}
         <svg aria-hidden viewBox="0 0 200 200" className="absolute inset-0 w-full h-full pointer-events-none overflow-visible">
+          <defs>
+            <path id={`t-${uid}`} d={arc(R_TEXT, INDEX - 45, INDEX + 45)} />
+            <path id={`b-${uid}`} d={arc(R_BTN_TEXT, INDEX - 45, INDEX + 45)} />
+          </defs>
           {(() => {
-            const [tx, ty] = pt(R_OUT - 4, INDEX);
-            const [lx, ly] = pt(R_OUT + 7, INDEX - 3);
-            const [rx, ry] = pt(R_OUT + 7, INDEX + 3);
+            const [tx, ty] = pt(R_ICON + 21, INDEX);
+            const [lx, ly] = pt(R_BAND - 1, INDEX - 2.6);
+            const [rx, ry] = pt(R_BAND - 1, INDEX + 2.6);
             return <path d={`M ${tx} ${ty} L ${lx} ${ly} L ${rx} ${ry} Z`} fill="#D19C57" />;
           })()}
+          <motion.text key={current?.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }} fontSize="12.5" fontWeight="700" letterSpacing="2.2" fill="#F8F6E5">
+            <textPath href={`#t-${uid}`} startOffset="50%" textAnchor="middle">
+              {current?.label.toUpperCase()}
+            </textPath>
+          </motion.text>
+          {/* botão do canto */}
+          <circle cx={C} cy={C} r={R_BTN} fill="#D19C57" />
+          <text fontSize="11" fontWeight="800" letterSpacing="1.8" fill="#14250A">
+            <textPath href={`#b-${uid}`} startOffset="50%" textAnchor="middle">
+              VER FOTOS
+            </textPath>
+          </text>
         </svg>
 
-        {/* botão do canto: abre o portfólio do modo escolhido */}
+        {/* área de toque do botão do canto: abre o portfólio do modo escolhido */}
         <Link
           href={`/portfolio/${current?.key}`}
           data-cursor="Ver"
-          aria-label={`Ver portfólio de ${current?.label}`}
+          aria-label={`Ver fotos de ${current?.label}`}
           onPointerDown={(e) => e.stopPropagation()}
-          className="absolute right-0 bottom-0 w-[48%] h-[48%] rounded-tl-full bg-[#D19C57] text-[#14250A] flex items-end justify-end pr-[14%] pb-[14%] hover:bg-[#F8F6E5] transition-colors"
-        >
-          <span className="text-[10px] md:text-[11px] font-bold tracking-[0.2em] uppercase leading-tight text-right">
-            Ver
-            <br />
-            fotos →
-          </span>
-        </Link>
+          className="absolute right-0 bottom-0 rounded-tl-full"
+          style={{ width: `${(R_BTN / 200) * 100}%`, height: `${(R_BTN / 200) * 100}%` }}
+        />
       </div>
     </div>
   );
