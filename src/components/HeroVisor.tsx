@@ -221,7 +221,7 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
             <span className="w-1.5 h-2 bg-[#F8F6E5]/80" />
           </span>
         </div>
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 md:bottom-4 flex items-center gap-4 md:gap-8 whitespace-nowrap">
+        <div className="absolute bottom-3 left-4 md:left-1/2 md:-translate-x-1/2 md:bottom-4 flex items-center gap-3 md:gap-8 whitespace-nowrap">
           <span>{exposure.s}</span>
           <span>{exposure.f}</span>
           <span>ISO {exposure.iso}</span>
@@ -248,24 +248,24 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
         </AnimatePresence>
       </motion.div>
 
-      {/* Disco de modos (computador): canto de baixo, à direita */}
+      {/* Disco de modos: no canto de baixo, à direita */}
       {modes.length > 1 && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: go ? 1 : 0, y: go ? 0 : 20 }}
           transition={{ duration: 1, delay: d + 1.8 }}
-          className="hidden md:block absolute z-30 right-14 bottom-16"
+          className="absolute z-30 right-0 bottom-0"
         >
           <ModeDial modes={modes} value={mode} onChange={changeMode} />
         </motion.div>
       )}
 
       {/* Conteúdo central */}
-      <motion.div key={go ? 'go' : 'wait'} style={{ opacity: contentOpacity }} className="relative z-20 h-full container mx-auto px-4 pt-14 md:pt-0 flex flex-col items-center justify-center pointer-events-none">
-        <h1 className="w-[66%] md:w-[78%] max-w-[460px] md:max-w-[600px] lg:max-w-[680px] mb-6 md:mb-8 text-[#F8F6E5] drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+      <motion.div key={go ? 'go' : 'wait'} style={{ opacity: contentOpacity }} className="relative z-20 h-full container mx-auto px-4 flex flex-col items-center justify-center pointer-events-none">
+        <h1 className="w-[78%] max-w-[460px] md:max-w-[600px] lg:max-w-[680px] mb-6 md:mb-8 text-[#F8F6E5] drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
           <OakLogo className="w-full h-auto" px={px} py={py} delay={d} title="Oak Viz" />
         </h1>
-        <p className="font-classic text-2xl md:text-3xl lg:text-5xl italic font-light text-[#F8F6E5]/90 tracking-[0.04em] text-center mb-7 md:mb-12 flex flex-wrap justify-center gap-x-[0.3em]">
+        <p className="font-classic text-2xl md:text-3xl lg:text-5xl italic font-light text-[#F8F6E5]/90 tracking-[0.04em] text-center mb-10 md:mb-12 flex flex-wrap justify-center gap-x-[0.3em]">
           {slogan.map((w, i) => (
             <span key={i} className="overflow-hidden inline-block pb-1">
               <motion.span
@@ -290,21 +290,11 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
             </a>
           </Magnetic>
         </motion.div>
-        {modes.length > 1 && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: d + 1.8 }}
-            className="md:hidden mt-5 pointer-events-auto"
-          >
-            <ModeDial modes={modes} value={mode} onChange={changeMode} />
-          </motion.div>
-        )}
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: d + 2, duration: 1 }}
-          className="hidden md:block mt-8 text-[10px] uppercase tracking-[0.3em] text-[#F8F6E5]/60 font-bold"
+          className="mt-8 text-[10px] uppercase tracking-[0.3em] text-[#F8F6E5]/60 font-bold"
         >
           <span className="hidden md:inline">Clique para fotografar</span>
           <span className="md:hidden">Toque para fotografar</span>
@@ -314,7 +304,7 @@ export default function HeroVisor({ photos = [] }: { photos?: HeroPhoto[] }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: d + 2, duration: 1 }}
-          className="hidden md:block mt-6 pointer-events-auto"
+          className="mt-6 pointer-events-auto"
           aria-label="Descubra"
         >
           <motion.span className="block" animate={{ y: [0, 8, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}>
